@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if expense %}Editar Gasto{% else %}Novo Gasto{% endif %} - Controle de Gastos
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1 style="margin-bottom: 2rem; font-size: 2rem;">
+        {% if expense %}
+            ✏️ Editar Gasto
+        {% else %}
+            ➕ Novo Gasto
+        {% endif %}
+    </h1>
+
+    <div class="card">
+        <form method="POST" action="{% if expense %}{{ url_for('edit_expense', id=expense.id) }}{% else %}{{ url_for('new_expense') }}{% endif %}">
+
+            <div class="form-group">
+                <label class="form-label" for="amount">Valor (R$) *</label>
+                <input type="number"
+                       name="amount"
+                       id="amount"
+                       class="form-control"
+                       step="0.01"
+                       min="0.01"
+                       placeholder="0.00"
+                       value="{% if expense %}{{ expense.amount }}{% endif %}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Descrição *</label>
+                <input type="text"
+                       name="description"
+                       id="description"
+                       class="form-control"
+                       placeholder="Ex: Almoço no restaurante"
+                       maxlength="200"
+                       value="{% if expense %}{{ expense.description }}{% endif %}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="category">Categoria *</label>
+                <select name="category" id="category" class="form-control" required>
+                    <option value="">Selecione uma categoria</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}"
+                            {% if expense and expense.category == cat %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="date">Data *</label>
+                <input type="date"
+                       name="date"
+                       id="date"
+                       class="form-control"
+                       value="{% if expense %}{{ expense.date.strftime('%Y-%m-%d') }}{% else %}{{ today }}{% endif %}"
+                       required>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    {% if expense %}
+                        💾 Salvar Alterações
+                    {% else %}
+                        ✅ Adicionar Gasto
+                    {% endif %}
+                </button>
+                <a href="{{ url_for('expenses') }}" class="btn btn-secondary" style="flex: 1;">
+                    ❌ Cancelar
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    {% if expense %}
+    <div style="margin-top: 1rem; text-align: center; color: var(--text-muted); font-size: 0.875rem;">
+        Criado em: {{ expense.created_at.strftime('%d/%m/%Y às %H:%M') }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Database (será criado no volume)
+instance/*.db
+instance/*.sqlite
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker/
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.bak
+
+# Planos e documentação de desenvolvimento
+.claude/
+
+# Arquivo de exemplo
+exemplo_importacao.csv
+
+# README (opcional - descomente se não quiser incluir)
+# README.md

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Controle de Gastos{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-size: 2rem;">📊 Dashboard</h1>
+
+<!-- Cards de Estatísticas -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total de Gastos</div>
+        <div class="stat-value">R$ {{ "%.2f"|format(total_expenses) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Número de Gastos</div>
+        <div class="stat-value">{{ expense_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Média por Gasto</div>
+        <div class="stat-value">R$ {{ "%.2f"|format(avg_expense) }}</div>
+    </div>
+</div>
+
+<!-- Gráficos -->
+<div class="charts-grid">
+    <div class="card">
+        <h2 class="card-title">Gastos por Categoria</h2>
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h2 class="card-title">Tendência (Últimos 30 dias)</h2>
+        <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Gastos Recentes -->
+<div class="card">
+    <h2 class="card-title">Gastos Recentes</h2>
+    {% if recent_expenses %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in recent_expenses %}
+                    <tr>
+                        <td>{{ expense.date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>
+                            <span class="category-badge category-{{ expense.category }}">
+                                {{ expense.category }}
+                            </span>
+                        </td>
+                        <td style="font-weight: bold;">R$ {{ "%.2f"|format(expense.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="{{ url_for('expenses') }}" class="btn btn-secondary">Ver Todos os Gastos</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p class="empty-state-text">Nenhum gasto registrado ainda</p>
+            <a href="{{ url_for('new_expense') }}" class="btn btn-primary">Adicionar Primeiro Gasto</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

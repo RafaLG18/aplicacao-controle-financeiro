@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Meus Gastos - Controle de Gastos{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1 style="font-size: 2rem;">💸 Meus Gastos</h1>
+        <a href="{{ url_for('new_expense') }}" class="btn btn-primary">+ Novo Gasto</a>
+    </div>
+    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{{ url_for('export_expenses_csv') }}" class="btn btn-secondary btn-small" download>
+            📥 Exportar Todos CSV
+        </a>
+        <a href="{{ url_for('import_expenses') }}" class="btn btn-secondary btn-small">
+            📤 Importar CSV
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <h2 class="card-title">Filtros</h2>
+    <form method="GET" action="{{ url_for('expenses') }}" class="filter-form">
+        <div class="form-group">
+            <label class="form-label" for="quick_month">Mês Rápido</label>
+            <input type="month" id="quick_month" class="form-control"
+                   onchange="setMonthDates(this.value)">
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Preenche data inicial e final</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="category">Categoria</label>
+            <select name="category" id="category" class="form-control">
+                <option value="">Todas as Categorias</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="start_date">Data Inicial</label>
+            <input type="date" name="start_date" id="start_date" class="form-control"
+                   value="{{ filters.start_date }}">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="end_date">Data Final</label>
+            <input type="date" name="end_date" id="end_date" class="form-control"
+                   value="{{ filters.end_date }}">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="search">Buscar Descrição</label>
+            <input type="text" name="search" id="search" class="form-control"
+                   placeholder="Digite para buscar..." value="{{ filters.search }}">
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: flex-end; gap: 0.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Filtrar</button>
+            <a href="{{ url_for('expenses') }}" class="btn btn-secondary" style="flex: 1;">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de Gastos -->
+<div class="card">
+    <h2 class="card-title">
+        Lista de Gastos
+        <span style="color: var(--text-secondary); font-size: 1rem; font-weight: normal;">
+            ({{ expenses|length }} {% if expenses|length == 1 %}resultado{% else %}resultados{% endif %})
+        </span>
+    </h2>
+
+    {% if expenses %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Valor</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>
+                            <span class="category-badge category-{{ expense.category }}">
+                                {{ expense.category }}
+                            </span>
+                        </td>
+                        <td style="font-weight: bold; color: var(--accent);">
+                            R$ {{ "%.2f"|format(expense.amount) }}
+                        </td>
+                        <td>
+                            <div class="actions" style="justify-content: center;">
+                                <a href="{{ url_for('edit_expense', id=expense.id) }}"
+                                   class="btn btn-secondary btn-small">
+                                    ✏️ Editar
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_expense', id=expense.id) }}"
+                                      style="margin: 0;"
+                                      onsubmit="return confirm('Tem certeza que deseja deletar este gasto?');">
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        🗑️ Deletar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="font-weight: bold; background-color: var(--bg-tertiary);">
+                        <td colspan="3" style="text-align: right;">Total:</td>
+                        <td style="color: var(--accent);">
+                            R$ {{ "%.2f"|format(expenses|sum(attribute='amount')) }}
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <p class="empty-state-text">
+                {% if filters.category or filters.start_date or filters.end_date or filters.search %}
+                    Nenhum gasto encontrado com os filtros aplicados
+                {% else %}
+                    Nenhum gasto registrado ainda
+                {% endif %}
+            </p>
+            {% if not (filters.category or filters.start_date or filters.end_date or filters.search) %}
+                <a href="{{ url_for('new_expense') }}" class="btn btn-primary">Adicionar Primeiro Gasto</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setMonthDates(monthValue) {
+    if (!monthValue) return;
+
+    // monthValue está no formato YYYY-MM
+    const [year, month] = monthValue.split('-');
+
+    // Primeiro dia do mês
+    const firstDay = `${year}-${month}-01`;
+
+    // Último dia do mês
+    const lastDay = new Date(year, month, 0).getDate();
+    const lastDayStr = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+
+    // Preencher os campos
+    document.getElementById('start_date').value = firstDay;
+    document.getElementById('end_date').value = lastDayStr;
+}
+</script>
+{% endblock %}

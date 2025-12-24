@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Importar Gastos - Controle de Gastos{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 style="margin-bottom: 2rem; font-size: 2rem;">📥 Importar Gastos via CSV</h1>
+
+    <!-- Instruções -->
+    <div class="card" style="background-color: var(--bg-tertiary); border-left: 4px solid var(--accent);">
+        <h2 class="card-title">📋 Formato do Arquivo CSV</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+            O arquivo CSV deve seguir este formato exato:
+        </p>
+
+        <div style="background-color: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+            <code style="color: var(--accent); display: block; white-space: pre; font-family: monospace; font-size: 0.875rem;">Data;Descrição;Categoria;Valor
+25/12/2024;Almoço no restaurante;Alimentação;45,50
+26/12/2024;Uber para casa;Transporte;25,00
+27/12/2024;Netflix;Lazer;39,90</code>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-primary);">⚙️ Regras:</h3>
+            <ul style="color: var(--text-secondary); line-height: 1.8; margin-left: 1.5rem;">
+                <li>Separador: <strong>ponto e vírgula (;)</strong></li>
+                <li>Data: formato <strong>dd/mm/yyyy</strong> ou <strong>yyyy-mm-dd</strong></li>
+                <li>Valor: use <strong>vírgula</strong> para decimais (45,50)</li>
+                <li>Categorias válidas: <strong>{{ categories|join(', ') }}</strong></li>
+                <li>A primeira linha (cabeçalho) é ignorada</li>
+                <li>Encoding: <strong>UTF-8</strong></li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding: 1rem; background-color: rgba(74, 158, 255, 0.1); border-radius: 6px;">
+            <strong style="color: var(--accent);">💡 Dica:</strong>
+            <span style="color: var(--text-secondary);">
+                Você pode exportar seus gastos primeiro para ver o formato correto!
+            </span>
+        </div>
+    </div>
+
+    <!-- Formulário de Upload -->
+    <div class="card">
+        <h2 class="card-title">Upload do Arquivo</h2>
+
+        <form method="POST" action="{{ url_for('import_expenses') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label" for="file">Selecione o arquivo CSV</label>
+                <input type="file"
+                       name="file"
+                       id="file"
+                       class="form-control"
+                       accept=".csv"
+                       required
+                       style="padding: 0.5rem;">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    📥 Importar Gastos
+                </button>
+                <a href="{{ url_for('expenses') }}" class="btn btn-secondary" style="flex: 1;">
+                    ❌ Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Exemplo para Download -->
+    <div class="card">
+        <h2 class="card-title">📄 Modelo de Exemplo</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+            Baixe um arquivo CSV de exemplo para usar como modelo:
+        </p>
+        <a href="{{ url_for('download_csv_template') }}" class="btn btn-secondary" download>
+            ⬇️ Baixar Modelo CSV
+        </a>
+    </div>
+
+    <!-- Voltar -->
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">← Voltar ao Dashboard</a>
+    </div>
+</div>
+{% endblock %}

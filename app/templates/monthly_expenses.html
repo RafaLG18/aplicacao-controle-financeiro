@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}{{ month_name }} {{ year }} - Controle de Gastos{% endblock %}
+
+{% block content %}
+<!-- Navegação de Mês -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <a href="{{ url_for('monthly_expenses', year=prev_year, month=prev_month) }}"
+       class="btn btn-secondary">
+        ← Mês Anterior
+    </a>
+
+    <h1 style="font-size: 2rem; text-align: center;">
+        📅 {{ month_name }} de {{ year }}
+    </h1>
+
+    <a href="{{ url_for('monthly_expenses', year=next_year, month=next_month) }}"
+       class="btn btn-secondary">
+        Próximo Mês →
+    </a>
+</div>
+
+<!-- Botão Exportar -->
+<div style="text-align: center; margin-bottom: 2rem;">
+    <a href="{{ url_for('export_expenses_csv', year=year, month=month) }}"
+       class="btn btn-primary"
+       download>
+        📥 Exportar Mês em CSV
+    </a>
+</div>
+
+<!-- Estatísticas do Mês -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total do Mês</div>
+        <div class="stat-value">R$ {{ "%.2f"|format(total_month) }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Número de Gastos</div>
+        <div class="stat-value">{{ count_month }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Média por Gasto</div>
+        <div class="stat-value">R$ {{ "%.2f"|format(avg_month) }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Variação vs Mês Anterior</div>
+        <div class="stat-value" style="color: {% if variation > 0 %}var(--danger){% elif variation < 0 %}var(--success){% else %}var(--text-secondary){% endif %}">
+            {% if variation > 0 %}+{% endif %}{{ "%.1f"|format(variation) }}%
+        </div>
+        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Mês anterior: R$ {{ "%.2f"|format(total_prev_month) }}
+        </div>
+    </div>
+</div>
+
+<!-- Gastos por Categoria -->
+{% if categories_data %}
+<div class="card">
+    <h2 class="card-title">Gastos por Categoria</h2>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Categoria</th>
+                    <th style="text-align: right;">Quantidade</th>
+                    <th style="text-align: right;">Total</th>
+                    <th style="text-align: right;">% do Mês</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                    {% if category in categories_data %}
+                    {% set data = categories_data[category] %}
+                    <tr>
+                        <td>
+                            <span class="category-badge category-{{ category }}">
+                                {{ category }}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">{{ data.count }}</td>
+                        <td style="text-align: right; font-weight: bold; color: var(--accent);">
+                            R$ {{ "%.2f"|format(data.total) }}
+                        </td>
+                        <td style="text-align: right;">
+                            {{ "%.1f"|format((data.total / total_month * 100) if total_month > 0 else 0) }}%
+                        </td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Lista de Gastos do Mês -->
+<div class="card">
+    <h2 class="card-title">
+        Todos os Gastos de {{ month_name }}
+        <span style="color: var(--text-secondary); font-size: 1rem; font-weight: normal;">
+            ({{ count_month }} {% if count_month == 1 %}gasto{% else %}gastos{% endif %})
+        </span>
+    </h2>
+
+    {% if expenses %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Valor</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.date.strftime('%d/%m') }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>
+                            <span class="category-badge category-{{ expense.category }}">
+                                {{ expense.category }}
+                            </span>
+                        </td>
+                        <td style="font-weight: bold; color: var(--accent);">
+                            R$ {{ "%.2f"|format(expense.amount) }}
+                        </td>
+                        <td>
+                            <div class="actions" style="justify-content: center;">
+                                <a href="{{ url_for('edit_expense', id=expense.id) }}"
+                                   class="btn btn-secondary btn-small">
+                                    ✏️ Editar
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_expense', id=expense.id) }}"
+                                      style="margin: 0;"
+                                      onsubmit="return confirm('Tem certeza que deseja deletar este gasto?');">
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        🗑️ Deletar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p class="empty-state-text">Nenhum gasto registrado em {{ month_name }} de {{ year }}</p>
+            <a href="{{ url_for('new_expense') }}" class="btn btn-primary">Adicionar Gasto</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Botão voltar ao Dashboard -->
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← Voltar ao Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: controle-gastos-dev
+    ports:
+      - "5001:5000"
+    volumes:
+      # Montar código para hot reload
+      - ..:/app
+      # Persistir banco de dados
+      - gastos-data-dev:/app/instance
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - SECRET_KEY=dev-secret-key
+    command: ["python", "main.py"]
+    restart: unless-stopped
+
+volumes:
+  gastos-data-dev:
+    driver: local
